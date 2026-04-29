@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.pyo
+
+outputs*/
+runs/
+*.pth
+*.pt
+*.log
+/label*.json
+
+.venv/
+venv/
+.env
