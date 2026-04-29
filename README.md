@@ -27,7 +27,9 @@ https://modma.lzu.edu.cn/data/application
 
 Use the audio data, the 3-channel EEG data, and a label file such as
 `label2.json`.
-
+https://github.com/935963004/LaBraM
+https://github.com/935963004/LaBraM
+Use these two models to extract features
 Expected feature layout:
 
 ```text
