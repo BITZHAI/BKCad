@@ -4,11 +4,11 @@ import warnings
 import torch
 import torch.nn as nn
 
-from .diffusion import LatentDiffusionDenoiser
-from .modules import AttentionMILPooling, BayesianSampler, MultiHeadGate, ResidualBlock
+from .diffusion import DiffusionEncoder
+from .modules import AttentionPool, BayesianLearner, ConfidenceGate, ResidualBlock
 
 
-class BayesianCoAttentionFusionWithLatentDiffusion(nn.Module):
+class BKCad(nn.Module):
     def __init__(self,
                  eeg_dim: int = 200,
                  aud_dim: int = 768,
@@ -46,14 +46,14 @@ class BayesianCoAttentionFusionWithLatentDiffusion(nn.Module):
         self.use_mil = use_mil
         self.diff_aux_loss_weight = diff_aux_loss_weight
         if self.use_mil:
-            self.mil_pool = AttentionMILPooling(aud_dim, hidden_dim)
-        self.eeg_pool = AttentionMILPooling(eeg_dim, hidden_dim)
+            self.mil_pool = AttentionPool(aud_dim, hidden_dim)
+        self.eeg_pool = AttentionPool(eeg_dim, hidden_dim)
 
-        self.eeg_denoiser = LatentDiffusionDenoiser(
+        self.eeg_denoiser = DiffusionEncoder(
             in_dim=eeg_dim, latent_dim=eeg_latent_dim, hidden=eeg_diff_hidden,
             n_steps=diff_steps, t_emb_dim=t_emb_dim
         )
-        self.aud_denoiser = LatentDiffusionDenoiser(
+        self.aud_denoiser = DiffusionEncoder(
             in_dim=aud_dim, latent_dim=aud_latent_dim, hidden=aud_diff_hidden,
             n_steps=diff_steps, t_emb_dim=t_emb_dim
         )
@@ -62,7 +62,7 @@ class BayesianCoAttentionFusionWithLatentDiffusion(nn.Module):
         self.eeg_logvar = nn.Linear(eeg_dim, d_model)
         self.aud_mu = nn.Linear(aud_dim, d_model)
         self.aud_logvar = nn.Linear(aud_dim, d_model)
-        self.sampler = BayesianSampler()
+        self.sampler = BayesianLearner()
 
         self.q_eeg = nn.Linear(d_model, d_model)
         self.k_eeg = nn.Linear(d_model, d_model)
@@ -85,7 +85,7 @@ class BayesianCoAttentionFusionWithLatentDiffusion(nn.Module):
             nn.LayerNorm(d_model),
         )
 
-        self.multi_gate = MultiHeadGate(self.head_dim, hidden_dim, n_heads, dropout)
+        self.multi_gate = ConfidenceGate(self.head_dim, hidden_dim, n_heads, dropout)
 
         self.classifier = nn.Sequential(
             ResidualBlock(d_model, dropout),

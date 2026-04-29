@@ -19,7 +19,7 @@ from ..data import (
     list_subjects,
     load_labels,
 )
-from ..models import BayesianCoAttentionFusionWithLatentDiffusion
+from ..models import BKCad
 from ..utils.io import Logger, capture_rng_state, label_name, set_seed, write_rows_csv
 from ..utils.metrics import compute_confusion_metrics, compute_subject_confusion_metrics, positive_prob_from_logits
 from ..utils.plotting import plot_training_curves
@@ -302,7 +302,7 @@ def cross_validate(args):
             **dataloader_kwargs(args.val_num_workers, args.prefetch_factor, args.persistent_workers),
         )
 
-        model = BayesianCoAttentionFusionWithLatentDiffusion(
+        model = BKCad(
             eeg_dim=args.eeg_dim, aud_dim=args.aud_dim,
             d_model=args.d_model, hidden_dim=args.hidden_dim,
             n_heads=args.n_heads, dropout=args.dropout,

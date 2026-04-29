@@ -5,7 +5,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
-class SinusoidalTimestepEmbedding(nn.Module):
+class TimeEmbedding(nn.Module):
     def __init__(self, emb_dim: int):
         super().__init__()
         self.emb_dim = emb_dim
@@ -20,7 +20,7 @@ class SinusoidalTimestepEmbedding(nn.Module):
         return emb
 
 
-class MLPDenoiser(nn.Module):
+class DenoisingNet(nn.Module):
     def __init__(self, dim: int, t_emb_dim: int, hidden: int):
         super().__init__()
         self.net = nn.Sequential(
@@ -34,7 +34,7 @@ class MLPDenoiser(nn.Module):
         return self.net(torch.cat([x_t, t_emb], dim=-1))
 
 
-class LatentDiffusionDenoiser(nn.Module):
+class DiffusionEncoder(nn.Module):
     def __init__(self,
                  in_dim: int,
                  latent_dim: int = 64,
@@ -46,7 +46,7 @@ class LatentDiffusionDenoiser(nn.Module):
         super().__init__()
         assert n_steps >= 2
         self.n_steps = n_steps
-        self.t_emb = SinusoidalTimestepEmbedding(t_emb_dim)
+        self.t_emb = TimeEmbedding(t_emb_dim)
 
         self.encoder = nn.Sequential(
             nn.Linear(in_dim, latent_dim),
@@ -58,7 +58,7 @@ class LatentDiffusionDenoiser(nn.Module):
             nn.LayerNorm(in_dim),
         )
 
-        self.denoise_net = MLPDenoiser(latent_dim, t_emb_dim, hidden)
+        self.denoise_net = DenoisingNet(latent_dim, t_emb_dim, hidden)
 
         betas = torch.linspace(beta_start, beta_end, n_steps).float()
         alphas = 1.0 - betas

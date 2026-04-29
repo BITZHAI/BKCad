@@ -1,4 +1,4 @@
-from .bkcad import BayesianCoAttentionFusionWithLatentDiffusion
-from .diffusion import LatentDiffusionDenoiser
+from .bkcad import BKCad
+from .diffusion import DiffusionEncoder
 
-__all__ = ["BayesianCoAttentionFusionWithLatentDiffusion", "LatentDiffusionDenoiser"]
+__all__ = ["BKCad", "DiffusionEncoder"]

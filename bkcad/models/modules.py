@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 
 
-class BayesianSampler(nn.Module):
+class BayesianLearner(nn.Module):
     def __init__(self):
         super().__init__()
     def forward(self, mu: torch.Tensor, logvar: torch.Tensor, n_samples: int = 1):
@@ -36,7 +36,7 @@ class ResidualBlock(nn.Module):
         return self.norm(x + self.fc(x))
 
 
-class AttentionMILPooling(nn.Module):
+class AttentionPool(nn.Module):
     def __init__(self, input_dim: int, hidden_dim: int):
         super().__init__()
         self.attention = nn.Sequential(
@@ -56,7 +56,7 @@ class AttentionMILPooling(nn.Module):
         return pooled
 
 
-class MultiHeadGate(nn.Module):
+class ConfidenceGate(nn.Module):
     def __init__(self, head_dim: int, hidden_dim: int, n_heads: int, dropout: float = 0.5):
         super().__init__()
         self.n_heads = n_heads
